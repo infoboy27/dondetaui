@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FlatList, StyleSheet, Text, View } from 'react-native'
+import BannerSlot from '../../../src/ads/BannerSlot'
 import { Stack, useRouter } from 'expo-router'
 import type { Product } from '../../../src/types'
 import { productsApi } from '../../../src/api/products'
@@ -60,6 +61,8 @@ export default function SavedScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.content}
         style={styles.screen}
+        // One banner after the saved list, never on an empty or signed-out screen.
+        ListFooterComponent={!needsLogin && !loading && products.length > 0 ? <BannerSlot /> : null}
         ListHeaderComponent={
           <View>
             <SegmentedControl

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import type { NativeAd } from 'react-native-google-mobile-ads'
 import { colors, radii, spacing } from '../design/tokens'
 import { type } from '../design/type'
@@ -8,7 +8,8 @@ import { AD_KEYWORDS, AdMob, adUnit, useAds } from './ads'
 // A sponsored row shaped like ProductCard, clearly labeled "Anuncio". It
 // renders nothing until an ad has loaded and nothing if none fills, so a
 // missing ad never leaves a gap in the list.
-export default function NativeAdCard() {
+// `style` goes on the outer card, so spacing disappears with the ad when none fills.
+export default function NativeAdCard({ style }: { style?: StyleProp<ViewStyle> } = {}) {
   const { ready, personalized } = useAds()
   const [ad, setAd] = useState<NativeAd | null>(null)
 
@@ -38,7 +39,7 @@ export default function NativeAdCard() {
   return (
     // The rounded clip lives on a wrapper: Android's native ad view ignores
     // borderRadius on itself.
-    <View style={styles.card}>
+    <View style={[styles.card, style]}>
       <NativeAdView nativeAd={ad} style={styles.inner}>
         <View style={styles.row}>
           <NativeMediaView style={styles.media} resizeMode="cover" />

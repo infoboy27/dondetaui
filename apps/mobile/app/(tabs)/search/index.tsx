@@ -198,7 +198,7 @@ export default function SearchScreen() {
         </ScrollView>
       ) : (
         <FlatList
-          data={status === 'done' ? withAdSlots(shown.slice(0, visibleCount)) : []}
+          data={status === 'done' ? withAdSlots(shown.slice(0, visibleCount), { firstAt: 5 }) : []}
           keyExtractor={entry => (entry.kind === 'ad' ? entry.key : entry.item.id)}
           renderItem={({ item: entry }) =>
             entry.kind === 'ad' ? <NativeAdCard /> : <ProductCard product={entry.item} onPress={() => openProduct(entry.item)} />}

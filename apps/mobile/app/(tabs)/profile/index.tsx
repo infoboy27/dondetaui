@@ -12,6 +12,7 @@ import { ListRow, ListSection, ListSwitchRow } from '../../../src/components/ui/
 import { colors, radii, spacing } from '../../../src/design/tokens'
 import { type } from '../../../src/design/type'
 import { PROMO_COPY } from '../../../src/domain/promoPush'
+import { showAdPrivacyOptions, useAds } from '../../../src/ads/ads'
 
 const BENEFITS: { icon: IconName; text: string }[] = [
   { icon: 'bellFill', text: 'Alertas cuando baje el precio de lo que te interesa' },
@@ -154,11 +155,15 @@ function PromoPushSection() {
 function SupportLinks() {
   const router = useRouter()
   const country = useCountry()
+  const { privacyOptions } = useAds()
   return (
     <ListSection header="DóndeTa">
       <ListRow icon="location" title="País" value={`${country.flag} ${country.name}`} onPress={() => router.push('/country')} />
       <ListRow icon="donate" iconColor="#E5383B" title="Apóyanos con una donación" external onPress={() => void Linking.openURL('https://www.paypal.com/donate/?hosted_button_id=V7TJW93WQCTE8')} />
       <ListRow icon="chat" iconColor="#5865F2" title="Comunidad en Discord" external onPress={() => void Linking.openURL('https://discord.gg/sxcSngrTZv')} />
+      {privacyOptions && (
+        <ListRow icon="shield" iconColor={colors.navy600} title="Privacidad de anuncios" onPress={() => void showAdPrivacyOptions()} />
+      )}
       <ListRow icon="lock" iconColor={colors.navy600} title="Política de privacidad" external onPress={() => void Linking.openURL('https://dondeta.com.do/privacy')} />
       <ListRow icon="info" iconColor={colors.navy600} title="Términos de uso" external onPress={() => void Linking.openURL('https://dondeta.com.do/terminos')} />
     </ListSection>
