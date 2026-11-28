@@ -150,6 +150,8 @@ export default function HomeScreen() {
               </Shelf>
             </View>
           )}
+          {/* One sponsored card between the shelves, shaped like a product row; renders nothing until an ad fills. */}
+          {comparisons.length > 0 && <NativeAdCard style={styles.adSlot} />}
           {drops.length > 0 && (
             <View style={styles.section}>
               <SectionHeader title="Bajaron de precio" subtitle="Según nuestro historial de precios" />
@@ -241,6 +243,7 @@ function QuickAction({ icon, label, onPress }: { icon: IconName; label: string; 
 }
 
 const styles = StyleSheet.create({
+  adSlot: { marginBottom: spacing.xxl },
   screen: { backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.page },
   searchPill: {
