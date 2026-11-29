@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Stack } from 'expo-router'
-import { adminAccess, adminOverview, clearAdminToken, unlockAdmin, type AdminOverview } from '../../../src/api/admin'
+import { adminAccess, adminCampaigns, adminOverview, adminPushDevices, adminStores, clearAdminToken, unlockAdmin, type AdminOverview, type CampaignsReport, type PushDevices, type StoresReport } from '../../../src/api/admin'
 import { ApiError } from '../../../src/api/http'
 import { accountError, friendlyError } from '../../../src/api/errors'
 import { formatCount, formatDuration, type AdminAccess } from '../../../src/domain/adminAccess'
@@ -28,6 +28,8 @@ export default function AdminScreen() {
   const [access, setAccess] = useState<AdminAccess | 'loading'>('loading')
   const [period, setPeriod] = useState<Period>('30')
   const [data, setData] = useState<AdminOverview | null>(null)
+  // Downloads, ad earnings, campaigns and push devices: optional, each loads on its own.
+  const [extra, setExtra] = useState<Extra>({ stores: null, campaigns: null, push: null })
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
@@ -36,7 +38,15 @@ export default function AdminScreen() {
   const load = useCallback(async (days: Period) => {
     setError(null)
     try {
-      setData(await adminOverview(Number(days)))
+      const n = Number(days)
+      const [overview, stores, campaigns, push] = await Promise.all([
+        adminOverview(n),
+        adminStores(n).catch(() => null),
+        adminCampaigns(n).catch(() => null),
+        adminPushDevices().catch(() => null),
+      ])
+      setData(overview)
+      setExtra({ stores, campaigns, push })
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
         setData(null)
@@ -131,7 +141,7 @@ export default function AdminScreen() {
             </View>
             {!!error && <Text style={[type.footnote, styles.error, styles.inset]}>{error}</Text>}
             {!data && !error && <ActivityIndicator color={colors.primary} style={styles.loading} />}
-            {data && <Overview data={data} />}
+            {data && <Overview data={data} extra={extra} />}
             <ListSection>
               <ListRow title="Bloquear panel" destructive onPress={() => void lock()} />
             </ListSection>
@@ -142,14 +152,36 @@ export default function AdminScreen() {
   )
 }
 
-function Overview({ data }: { data: AdminOverview }) {
+type Extra = { stores: StoresReport | null; campaigns: CampaignsReport | null; push: PushDevices | null }
+
+const usd = (value: number) => `US$${value.toFixed(2)}`
+
+// Footer for an optional source: why it shows no numbers.
+function sourceNote(source: { configured: boolean; error: string | null } | undefined, name: string): string | undefined {
+  if (!source) return `${name}: no se pudo cargar.`
+  if (!source.configured) return `${name} no está conectado en el servidor.`
+  if (source.error) return `${name} no respondió (${source.error.slice(0, 80)}).`
+  return undefined
+}
+
+function Overview({ data, extra }: { data: AdminOverview; extra: Extra }) {
   const ga = data.analytics.data
   const retailers = [...data.retailers].filter(r => r.clicks > 0).sort((a, b) => b.clicks - a.clicks)
+  const play = extra.stores?.play.data
+  const ios = extra.stores?.appStore.data
+  const earnings = extra.stores?.earnings.data
+  const downloads = (play?.installs ?? 0) + (ios?.downloads ?? 0)
+  const income = (earnings?.admob?.earnings ?? 0) + (earnings?.adsense?.earnings ?? 0)
+  const campaigns = (extra.campaigns?.rows ?? []).filter(r => r.sessions > 0).slice(0, 6)
   return (
     <>
       <View style={styles.tiles}>
         <Tile label="Usuarios" value={ga ? formatCount(ga.totals.users) : '—'} />
         <Tile label="Clics a tiendas" value={formatCount(data.clicks.total)} accent />
+      </View>
+      <View style={styles.tiles}>
+        <Tile label="Descargas" value={extra.stores ? formatCount(downloads) : '—'} />
+        <Tile label="Ingresos" value={earnings ? usd(income) : '—'} accent />
       </View>
 
       <ClicksChart byDay={data.clicks.byDay} />
@@ -191,6 +223,36 @@ function Overview({ data }: { data: AdminOverview }) {
       {data.clicks.bySource.length > 0 && (
         <ListSection header="Clics por origen">
           {data.clicks.bySource.map(s => <ListRow key={s.label} title={s.label} value={formatCount(s.clicks)} />)}
+        </ListSection>
+      )}
+
+      <ListSection header="Descargas de la app" footer={sourceNote(extra.stores?.play, 'Google Play') ?? sourceNote(extra.stores?.appStore, 'App Store') ?? 'Google Play publica sus reportes con 2–3 días de atraso.'}>
+        <ListRow title="Android · instalaciones" value={play ? formatCount(play.installs) : '—'} />
+        <ListRow title="Android · desinstalaciones" value={play ? formatCount(play.uninstalls) : '—'} />
+        {play?.activeDevices != null && <ListRow title="Android · dispositivos activos" value={formatCount(play.activeDevices)} />}
+        <ListRow title="iPhone · descargas" value={ios ? formatCount(ios.downloads) : '—'} />
+        <ListRow title="iPhone · actualizaciones" value={ios ? formatCount(ios.updates) : '—'} />
+      </ListSection>
+
+      <ListSection header="Ingresos por anuncios" footer={sourceNote(extra.stores?.earnings, 'AdMob/AdSense') ?? (earnings?.balance != null ? `Saldo por cobrar: ${usd(earnings.balance)} · Google paga desde ${usd(earnings.payoutThreshold)}.` : undefined)}>
+        <ListRow title="AdMob (apps)" value={earnings?.admob ? usd(earnings.admob.earnings) : '—'} />
+        <ListRow title="AdMob · impresiones" value={earnings?.admob ? formatCount(earnings.admob.impressions) : '—'} />
+        <ListRow title="AdSense (web)" value={earnings?.adsense ? usd(earnings.adsense.earnings) : '—'} />
+        <ListRow title="AdSense · impresiones" value={earnings?.adsense ? formatCount(earnings.adsense.impressions) : '—'} />
+      </ListSection>
+
+      {campaigns.length > 0 && (
+        <ListSection header="Campañas" footer="Visitas · clics a tiendas, por origen (utm).">
+          {campaigns.map(c => (
+            <ListRow key={`${c.source}-${c.medium}-${c.campaign}`} title={`${c.paid ? '💰 ' : ''}${c.source} / ${c.medium}`} value={`${formatCount(c.sessions)} · ${formatCount(c.offerClicks)}`} />
+          ))}
+        </ListSection>
+      )}
+
+      {extra.push && (
+        <ListSection header="Ofertas y recordatorios" footer="Teléfonos que aceptaron recibir notificaciones de ofertas.">
+          <ListRow title="iPhone" value={formatCount(extra.push.ios)} />
+          <ListRow title="Android" value={formatCount(extra.push.android)} />
         </ListSection>
       )}
 
