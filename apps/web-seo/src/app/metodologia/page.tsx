@@ -23,7 +23,7 @@ export default function MethodologyPage() {
         <H2>Fuentes de datos</H2>
         <P>
           Los precios provienen de la información que las propias tiendas publican en sus catálogos en línea. Actualmente
-          seguimos {COUNTRY.isDominican ? 'cinco cadenas dominicanas: Plaza Lama, Jumbo, Sirena, Corripio y PriceSmart' : `las principales cadenas ${COUNTRY.adjective}`}. Cada oferta conserva el
+          seguimos {COUNTRY.isDominican ? 'ocho tiendas dominicanas: Plaza Lama, Jumbo, Sirena, Tiendas Corripio, PriceSmart, HI-FI, Electrodom y Cecomsa, además de Eneba para juegos y recargas digitales' : `las principales cadenas ${COUNTRY.adjective}`}. Cada oferta conserva el
           nombre de la tienda y, cuando está disponible, el enlace directo a la ficha original para que puedas verificar.
         </P>
         <P>
