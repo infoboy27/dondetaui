@@ -19,6 +19,7 @@ const ICONS = {
   location: { ios: 'location.fill', android: 'location_on' },
   mappin: { ios: 'mappin.and.ellipse', android: 'pin_drop' },
   chevronRight: { ios: 'chevron.right', android: 'chevron_right' },
+  chevronLeft: { ios: 'chevron.left', android: 'chevron_left' },
   arrowUpRight: { ios: 'arrow.up.right', android: 'arrow_outward' },
   share: { ios: 'square.and.arrow.up', android: 'share' },
   flash: { ios: 'flashlight.off.fill', android: 'flashlight_off' },
