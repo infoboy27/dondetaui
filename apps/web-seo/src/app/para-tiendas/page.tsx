@@ -3,6 +3,7 @@ import { CONTACT_EMAIL } from '../../lib/content'
 import { Card, H1, H2, H3, Lead, List, P, Shell } from '../../lib/page'
 import { COUNTRY } from '../../lib/site'
 import { colors, fonts } from '../../lib/tokens'
+import StoreLeadForm from './StoreLeadForm'
 
 export const metadata: Metadata = {
   title: 'Para tiendas — DóndeTa',
@@ -10,8 +11,6 @@ export const metadata: Metadata = {
     `Informes de precios de la competencia, tráfico de compradores y publicidad identificada para tiendas en ${COUNTRY.name}. DóndeTa nunca cambia el orden de los precios.`,
   alternates: { canonical: '/para-tiendas' },
 }
-
-const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Tienda: quiero mi informe de muestra')}`
 
 const OFFERS = [
   {
@@ -79,16 +78,8 @@ export default function ForStoresPage() {
 
       <section style={{ marginBottom: 26, textAlign: 'center' }}>
         <H2>Pide tu informe de muestra</H2>
-        <P>Escríbenos con el nombre de tu tienda y te enviamos el informe de los últimos 30 días, sin costo.</P>
-        <a
-          href={MAILTO}
-          style={{ display: 'inline-block', background: colors.primary, color: '#fff', fontFamily: fonts.display, fontWeight: 700, fontSize: 16, textDecoration: 'none', borderRadius: 999, padding: '14px 28px', marginTop: 6 }}
-        >
-          Quiero mi informe
-        </a>
-        <P>
-          <span style={{ display: 'block', marginTop: 12 }}>o escribe a <a href={MAILTO} style={{ color: colors.primary }}>{CONTACT_EMAIL}</a></span>
-        </P>
+        <P>Déjanos tus datos y te enviamos el informe de los últimos 30 días de tu tienda, sin costo.</P>
+        <StoreLeadForm contactEmail={CONTACT_EMAIL} />
       </section>
     </Shell>
   )
