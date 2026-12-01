@@ -7,9 +7,11 @@ import { productsApi } from '../../../src/api/products'
 import NativeAdCard from '../../../src/ads/NativeAdCard'
 import PaginationBar from '../../../src/components/PaginationBar'
 import { paginate, parsePageSize, type PageSize } from '../../../src/domain/pagination'
-import { withAdSlots, type FeedItem } from '../../../src/domain/feed'
+import { withAdSlots } from '../../../src/domain/feed'
 import DealCard from '../../../src/components/DealCard'
-import ProductCard from '../../../src/components/ProductCard'
+import ProductGridRow from '../../../src/components/ProductGridRow'
+import { gridRows, type GridRow } from '../../../src/domain/grid'
+import { useColumns } from '../../../src/hooks/useColumns'
 import { compareByRelevance, getTopComparisons } from '../../../src/domain/offers'
 import { getTopPriceDrops } from '../../../src/domain/notifications'
 import { gamingKind, gamingShowcase } from '../../../src/domain/gaming'
@@ -48,15 +50,16 @@ export default function HomeScreen() {
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSizeState] = useState<PageSize>(20)
-  const listRef = useRef<FlatList<FeedItem<Product>>>(null)
+  const listRef = useRef<FlatList<GridRow<Product>>>(null)
   // Same home as the web app: real comparisons first, then real price drops,
   // then the whole catalog with multi-store products on top.
   const sorted = useMemo(() => [...products].sort(compareByRelevance), [products])
   const comparisons = useMemo(() => getTopComparisons(products, 10), [products])
   const drops = useMemo(() => getTopPriceDrops(products, 10), [products])
   const gaming = useMemo(() => gamingShowcase(products), [products])
+  const columns = useColumns()
   const paged = useMemo(() => paginate(sorted, page, pageSize), [sorted, page, pageSize])
-  const visible = useMemo(() => withAdSlots(paged.items), [paged.items])
+  const visible = useMemo(() => gridRows(withAdSlots(paged.items), columns, p => p.id), [paged.items, columns])
 
   useEffect(() => {
     void AsyncStorage.getItem(PAGE_SIZE_KEY).then(raw => setPageSizeState(parsePageSize(raw))).catch(() => {})
@@ -220,9 +223,9 @@ export default function HomeScreen() {
       <FlatList
         ref={listRef}
         data={loading || error ? [] : visible}
-        keyExtractor={entry => (entry.kind === 'ad' ? entry.key : entry.item.id)}
-        renderItem={({ item: entry }) =>
-          entry.kind === 'ad' ? <NativeAdCard /> : <ProductCard product={entry.item} onPress={() => openProduct(entry.item)} />}
+        keyExtractor={row => row.key}
+        renderItem={({ item: row }) =>
+          row.kind === 'ad' ? <NativeAdCard /> : <ProductGridRow items={row.items} columns={columns} onPress={openProduct} />}
         ListHeaderComponent={header}
         ListEmptyComponent={loading ? <View><ProductRowSkeleton /><ProductRowSkeleton /><ProductRowSkeleton /></View> : null}
         ListFooterComponent={!loading && !error && sorted.length > 0
