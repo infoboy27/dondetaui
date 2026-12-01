@@ -11,11 +11,13 @@ import { PromoPushController } from './promo-push.controller'
 import { PushBroadcastController } from './push-broadcast.controller'
 import { PushTokensController } from './push-tokens.controller'
 import { PushTokensRepository } from './push-tokens.repository'
+import { NotificationPrefsController } from './notification-prefs.controller'
+import { NotificationPrefsRepository } from './notification-prefs.repository'
 
 @Module({
   imports: [AuthModule],
-  controllers: [PushTokensController, PushBroadcastController, PromoPushController, AnnouncementsController],
-  providers: [EmailProvider, SmsProvider, PushProvider, NotificationsService, PushTokensRepository, AnnouncementsRepository, AdminGuard, AdminIdentityGuard],
+  controllers: [PushTokensController, PushBroadcastController, PromoPushController, AnnouncementsController, NotificationPrefsController],
+  providers: [EmailProvider, SmsProvider, PushProvider, NotificationsService, PushTokensRepository, AnnouncementsRepository, NotificationPrefsRepository, AdminGuard, AdminIdentityGuard],
   exports: [NotificationsService],
 })
 export class NotificationsModule {}
