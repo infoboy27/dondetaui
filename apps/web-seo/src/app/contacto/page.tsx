@@ -42,7 +42,8 @@ export default function ContactPage() {
         <P>
           Evaluamos espacios comerciales siempre que no interfieran con el contenido ni confundan al usuario. Los
           anuncios deben estar claramente separados de la información editorial y de las acciones principales del sitio, y
-          nunca alteran el orden de las ofertas.
+          nunca alteran el orden de las ofertas. Si tienes una tienda, mira lo que ofrecemos en{' '}
+          <a href="/para-tiendas" style={{ color: colors.primary }}>Para tiendas</a>.
         </P>
       </section>
 

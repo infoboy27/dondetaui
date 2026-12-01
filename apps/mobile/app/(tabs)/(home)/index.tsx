@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Stack, useRouter } from 'expo-router'
 import type { Product } from '../../../src/types'
 import { productsApi } from '../../../src/api/products'
 import NativeAdCard from '../../../src/ads/NativeAdCard'
+import PaginationBar from '../../../src/components/PaginationBar'
+import { paginate, parsePageSize, type PageSize } from '../../../src/domain/pagination'
 import { withAdSlots } from '../../../src/domain/feed'
 import DealCard from '../../../src/components/DealCard'
 import ProductGridRow from '../../../src/components/ProductGridRow'
-import { gridRows } from '../../../src/domain/grid'
+import { gridRows, type GridRow } from '../../../src/domain/grid'
 import { useColumns } from '../../../src/hooks/useColumns'
 import { compareByRelevance, getTopComparisons } from '../../../src/domain/offers'
 import { getTopPriceDrops } from '../../../src/domain/notifications'
@@ -26,15 +29,16 @@ import { DealCardSkeleton, ProductRowSkeleton } from '../../../src/components/ui
 import { formatCount, formatPrice } from '../../../src/domain/currency'
 import CountryBanner from '../../../src/components/CountryBanner'
 import SignupNudgeCard from '../../../src/components/SignupNudgeCard'
+import PromoPushCard from '../../../src/components/PromoPushCard'
 import { useCountry } from '../../../src/hooks/useCountry'
 import { useCountryPreference } from '../../../src/state/CountryContext'
 import { friendlyError } from '../../../src/api/errors'
 import { colors, radii, spacing } from '../../../src/design/tokens'
 import { type } from '../../../src/design/type'
 
-// Rows rendered per batch of the "Todos los productos" list; more load as
-// the user nears the end (replaces the web-style page buttons).
-const BATCH = 24
+// "Todos los productos" is paged (20/50/100 per page, remembered on the
+// device) so the Home has an end, like the web.
+const PAGE_SIZE_KEY = 'dondeta.homePageSize'
 
 export default function HomeScreen() {
   const router = useRouter()
@@ -44,7 +48,9 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [visibleCount, setVisibleCount] = useState(BATCH)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSizeState] = useState<PageSize>(20)
+  const listRef = useRef<FlatList<GridRow<Product>>>(null)
   // Same home as the web app: real comparisons first, then real price drops,
   // then the whole catalog with multi-store products on top.
   const sorted = useMemo(() => [...products].sort(compareByRelevance), [products])
@@ -52,7 +58,24 @@ export default function HomeScreen() {
   const drops = useMemo(() => getTopPriceDrops(products, 10), [products])
   const gaming = useMemo(() => gamingShowcase(products), [products])
   const columns = useColumns()
-  const visible = useMemo(() => gridRows(withAdSlots(sorted.slice(0, visibleCount)), columns, p => p.id), [sorted, visibleCount, columns])
+  const paged = useMemo(() => paginate(sorted, page, pageSize), [sorted, page, pageSize])
+  const visible = useMemo(() => gridRows(withAdSlots(paged.items), columns, p => p.id), [paged.items, columns])
+
+  useEffect(() => {
+    void AsyncStorage.getItem(PAGE_SIZE_KEY).then(raw => setPageSizeState(parsePageSize(raw))).catch(() => {})
+  }, [])
+
+  // New page: back to the top of the product list (the shelves stay above).
+  const goToPage = useCallback((next: number) => {
+    setPage(next)
+    requestAnimationFrame(() => listRef.current?.scrollToIndex({ index: 0, animated: true, viewOffset: 8 }))
+  }, [])
+
+  const setPageSize = useCallback((size: PageSize) => {
+    setPageSizeState(size)
+    void AsyncStorage.setItem(PAGE_SIZE_KEY, String(size)).catch(() => {})
+    goToPage(1)
+  }, [goToPage])
 
   const load = useCallback(async (pull = false) => {
     if (pull) setRefreshing(true)
@@ -60,7 +83,7 @@ export default function HomeScreen() {
     setError(null)
     try {
       setProducts(await productsApi.list())
-      setVisibleCount(BATCH)
+      setPage(1)
     } catch (e) {
       setError(friendlyError(e, 'No pudimos cargar el catálogo.'))
     } finally {
@@ -120,6 +143,7 @@ export default function HomeScreen() {
       )}
 
       <SignupNudgeCard />
+      <PromoPushCard />
 
 
       {loading ? (
@@ -151,6 +175,8 @@ export default function HomeScreen() {
               </Shelf>
             </View>
           )}
+          {/* One sponsored card between the shelves, shaped like a product row; renders nothing until an ad fills. */}
+          {comparisons.length > 0 && <NativeAdCard style={styles.adSlot} />}
           {drops.length > 0 && (
             <View style={styles.section}>
               <SectionHeader title="Bajaron de precio" subtitle="Según nuestro historial de precios" />
@@ -195,14 +221,17 @@ export default function HomeScreen() {
     <>
       <Stack.Screen options={{ title: 'DóndeTa', headerLargeTitle: false, headerTitle: () => <BrandTitle /> }} />
       <FlatList
+        ref={listRef}
         data={loading || error ? [] : visible}
         keyExtractor={row => row.key}
         renderItem={({ item: row }) =>
           row.kind === 'ad' ? <NativeAdCard /> : <ProductGridRow items={row.items} columns={columns} onPress={openProduct} />}
         ListHeaderComponent={header}
         ListEmptyComponent={loading ? <View><ProductRowSkeleton /><ProductRowSkeleton /><ProductRowSkeleton /></View> : null}
-        onEndReached={() => setVisibleCount(count => (count < sorted.length ? count + BATCH : count))}
-        onEndReachedThreshold={0.6}
+        ListFooterComponent={!loading && !error && sorted.length > 0
+          ? <PaginationBar page={paged.page} pageCount={paged.pageCount} pageSize={pageSize} onPage={goToPage} onPageSize={setPageSize} />
+          : null}
+        onScrollToIndexFailed={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.content}
         style={styles.screen}
@@ -242,6 +271,7 @@ function QuickAction({ icon, label, onPress }: { icon: IconName; label: string; 
 }
 
 const styles = StyleSheet.create({
+  adSlot: { marginBottom: spacing.xxl },
   screen: { backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.page },
   searchPill: {

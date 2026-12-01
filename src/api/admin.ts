@@ -1,6 +1,11 @@
 import type { CardPromotion, CardPromotionKind } from '../domain/cardPromotions'
 import { apiFetch } from './http'
 
+export interface PushDevices { ios: number; android: number; total: number }
+export interface PushBroadcastResult { devices: number; accepted: number; disabled: number }
+export interface AnnouncementRun { total: number; sent: number; failed: number; startedAt: string; finishedAt: string | null }
+export interface AnnouncementStatus { accounts: number; withApp: number; sent: number; pending: number; run: AnnouncementRun | null }
+
 export interface ClickSeries {
   total: number
   byDay: Array<{ date: string; clicks: number }>
@@ -328,6 +333,24 @@ export const adminApi = {
   },
   overview(days: number): Promise<AdminOverview> {
     return apiFetch(`/admin/overview?days=${days}`)
+  },
+  pushDevices(): Promise<PushDevices> {
+    return apiFetch('/admin/push/devices')
+  },
+  broadcastPush(title: string, body: string): Promise<PushBroadcastResult> {
+    return apiFetch('/admin/push/broadcast', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, body }) })
+  },
+  appLaunchStatus(): Promise<AnnouncementStatus> {
+    return apiFetch('/admin/announcements/app-launch')
+  },
+  appLaunchPreview(): Promise<{ subject: string; html: string }> {
+    return apiFetch('/admin/announcements/app-launch/preview')
+  },
+  appLaunchTest(to: string): Promise<{ sentTo: string }> {
+    return apiFetch('/admin/announcements/app-launch/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to }) })
+  },
+  appLaunchSend(): Promise<AnnouncementRun> {
+    return apiFetch('/admin/announcements/app-launch/send', { method: 'POST' })
   },
   report(slug: string, days: number): Promise<RetailerReport> {
     return apiFetch(`/admin/retailers/${encodeURIComponent(slug)}/report?days=${days}`)

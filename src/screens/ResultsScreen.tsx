@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
+import AdBanner from '../components/AdBanner'
+import { AD_SIZES } from '../data/adSizes'
+import { appConfig } from '../config/env'
 import ProductComparisonCard from '../components/ProductComparisonCard'
 import SectionHeader from '../components/SectionHeader'
 import { matchesSectionFilter } from '../domain/sections'
@@ -269,14 +272,21 @@ export default function ResultsScreen({ query, category, onBack, onProduct, favo
             <SectionHeader category={category} products={sectionProducts} selected={sectionFilter} onSelect={setSectionFilter} />
           </div>
         )}
-        {displayResults.length > 0 ? pageItems.map(product => (
-          <ProductComparisonCard
-            key={product.id}
-            product={product}
-            onProduct={onProduct}
-            isFavorite={favoriteIds.has(product.id)}
-            onToggleFavorite={() => onToggleFavorite(product.id)}
-          />
+        {displayResults.length > 0 ? pageItems.map((product, index) => (
+          <Fragment key={product.id}>
+            <ProductComparisonCard
+              product={product}
+              onProduct={onProduct}
+              isFavorite={favoriteIds.has(product.id)}
+              onToggleFavorite={() => onToggleFavorite(product.id)}
+            />
+            {/* One ad slot after the 5th result, only when more results follow (nothing renders until AdSense has a slot). */}
+            {index === 4 && pageItems.length > 5 && (
+              <div style={{ margin: '4px 0 12px' }}>
+                <AdBanner {...AD_SIZES.mobileBanner} slot={appConfig.adsenseSlots.mobileBanner} />
+              </div>
+            )}
+          </Fragment>
         )) : (
           <div style={{
             background: '#fff', border: '1px solid #E8EDF2', borderRadius: 16,

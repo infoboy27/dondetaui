@@ -201,7 +201,7 @@ export default function SearchScreen() {
         </ScrollView>
       ) : (
         <FlatList
-          data={status === 'done' ? gridRows(withAdSlots(shown.slice(0, visibleCount)), columns, p => p.id) : []}
+          data={status === 'done' ? gridRows(withAdSlots(shown.slice(0, visibleCount), { firstAt: 5 }), columns, p => p.id) : []}
           keyExtractor={row => row.key}
           renderItem={({ item: row }) =>
             row.kind === 'ad' ? <NativeAdCard /> : <ProductGridRow items={row.items} columns={columns} onPress={openProduct} />}

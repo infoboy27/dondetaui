@@ -1,16 +1,21 @@
 import { useEffect, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import type { NativeAd } from 'react-native-google-mobile-ads'
 import { colors, radii, spacing } from '../design/tokens'
 import { type } from '../design/type'
 import { AD_KEYWORDS, AdMob, adUnit, useAds } from './ads'
+import BannerSlot from './BannerSlot'
 
 // A sponsored row shaped like ProductCard, clearly labeled "Anuncio". It
 // renders nothing until an ad has loaded and nothing if none fills, so a
 // missing ad never leaves a gap in the list.
-export default function NativeAdCard() {
+// `style` goes on the outer card, so spacing disappears with the ad when none fills.
+export default function NativeAdCard({ style }: { style?: StyleProp<ViewStyle> } = {}) {
   const { ready, personalized } = useAds()
   const [ad, setAd] = useState<NativeAd | null>(null)
+  // Native ads fill far less than banners (DR, 2026-11): when none comes, the
+  // slot asks for a banner instead of staying empty.
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const unitId = adUnit('native')
@@ -25,20 +30,21 @@ export default function NativeAdCard() {
           setAd(result)
         }
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) setFailed(true) })
     return () => {
       cancelled = true
       loaded?.destroy()
     }
   }, [ready, personalized])
 
+  if (failed) return <BannerSlot style={[styles.fallback, style]} />
   if (!ad || !AdMob) return null
   const { NativeAdView, NativeAsset, NativeAssetType, NativeMediaView } = AdMob
 
   return (
     // The rounded clip lives on a wrapper: Android's native ad view ignores
     // borderRadius on itself.
-    <View style={styles.card}>
+    <View style={[styles.card, style]}>
       <NativeAdView nativeAd={ad} style={styles.inner}>
         <View style={styles.row}>
           <NativeMediaView style={styles.media} resizeMode="cover" />
@@ -74,6 +80,7 @@ export default function NativeAdCard() {
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radii.lg, borderCurve: 'continuous', overflow: 'hidden', marginBottom: spacing.sm },
   inner: { padding: spacing.md, backgroundColor: colors.card },
+  fallback: { marginBottom: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.md },
   media: { width: 84, height: 84, borderRadius: radii.md, overflow: 'hidden', backgroundColor: colors.navy50 },
   body: { flex: 1, gap: 2 },

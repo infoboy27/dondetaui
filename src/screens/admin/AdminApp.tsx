@@ -12,6 +12,8 @@ import AdminInstagram from './AdminInstagram'
 import AdminMfa from './AdminMfa'
 import AdminCardPromotions from './AdminCardPromotions'
 import AdminReviews from './AdminReviews'
+import AdminPush from './AdminPush'
+import AdminAnnouncements from './AdminAnnouncements'
 import { setToken } from '../../auth/session'
 
 interface Props {
@@ -97,6 +99,8 @@ export default function AdminApp({ user, authLoading, authError, onLogin, onRegi
       <Route path="instagram" element={<AdminInstagram />} />
       <Route path="tarjetas" element={<AdminCardPromotions />} />
       <Route path="resenas" element={<AdminReviews />} />
+      <Route path="notificaciones" element={<AdminPush />} />
+      <Route path="correos" element={<AdminAnnouncements userEmail={user.email} />} />
       <Route path="*" element={<AdminDashboard user={user} onLogout={onLogout} />} />
     </Routes>
   )

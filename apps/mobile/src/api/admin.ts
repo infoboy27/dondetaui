@@ -87,3 +87,25 @@ export async function adminOverview(days: number): Promise<AdminOverview> {
     throw error
   }
 }
+
+// --- More owner metrics (same endpoints as the web /admin) ------------------
+
+export interface SourceResult<T> { configured: boolean; data: T | null; error: string | null }
+export interface PlayStats { installs: number; uninstalls: number; activeDevices: number | null }
+export interface AppStoreStats { downloads: number; updates: number }
+export interface EarningsSource { earnings: number; impressions: number; clicks: number }
+export interface EarningsStats { currency: 'USD'; admob: EarningsSource | null; adsense: EarningsSource | null; balance: number | null; payoutThreshold: number }
+export interface StoresReport { play: SourceResult<PlayStats>; appStore: SourceResult<AppStoreStats>; earnings: SourceResult<EarningsStats> }
+export interface CampaignRow { source: string; medium: string; campaign: string; paid: boolean; sessions: number; offerClicks: number }
+export interface CampaignsReport { configured: boolean; rows: CampaignRow[] | null; error: string | null }
+export interface PushDevices { ios: number; android: number; total: number }
+
+async function adminGet<T>(path: string): Promise<T> {
+  const token = await getAdminToken()
+  if (!token) throw new ApiError('mfa_required', 403)
+  return apiFetch<T>(path, { headers: { Authorization: `Bearer ${token}` } })
+}
+
+export const adminStores = (days: number) => adminGet<StoresReport>(`/admin/stores?days=${days}`)
+export const adminCampaigns = (days: number) => adminGet<CampaignsReport>(`/admin/campaigns?days=${days}`)
+export const adminPushDevices = () => adminGet<PushDevices>('/admin/push/devices')

@@ -72,8 +72,10 @@ export const AD_KEYWORDS = ['electrodomésticos', 'tecnología', 'hogar', 'ofert
 
 // --- Initialization state, shared by every ad slot -------------------------
 
-type AdsState = { ready: boolean; personalized: boolean }
-let state: AdsState = { ready: false, personalized: false }
+// privacyOptions: AdMob's consent applies here (EEA/UK/CH), so Perfil must offer
+// a way to review or change it (Google requires that entry point).
+type AdsState = { ready: boolean; personalized: boolean; privacyOptions: boolean }
+let state: AdsState = { ready: false, personalized: false, privacyOptions: false }
 const listeners = new Set<() => void>()
 const setState = (next: AdsState) => {
   state = next
@@ -88,10 +90,14 @@ let started = false
 export async function initAds() {
   if (started || !AdMob) return
   started = true
-  const { default: mobileAds, AdsConsent, AdsConsentStatus, MaxAdContentRating } = AdMob
+  const { default: mobileAds, AdsConsent, AdsConsentStatus, AdsConsentPrivacyOptionsRequirementStatus, MaxAdContentRating } = AdMob
   try {
     const consent = await AdsConsent.gatherConsent().catch(() => null)
-    if (consent && !consent.canRequestAds) return
+    const privacyOptions = consent?.privacyOptionsRequirementStatus === AdsConsentPrivacyOptionsRequirementStatus.REQUIRED
+    if (consent && !consent.canRequestAds) {
+      setState({ ready: false, personalized: false, privacyOptions })
+      return
+    }
     await askTracking()
     // Stored choices only exist after the user answered AdMob's consent form
     // (EEA/UK). Elsewhere (e.g. the DR) there are none to read: ads may be
@@ -101,9 +107,20 @@ export async function initAds() {
     const personalized = answered ? (choices?.selectPersonalisedAds ?? false) : consent?.status !== AdsConsentStatus.REQUIRED
     await mobileAds().setRequestConfiguration({ maxAdContentRating: MaxAdContentRating.PG })
     await mobileAds().initialize()
-    setState({ ready: true, personalized })
+    setState({ ready: true, personalized, privacyOptions })
   } catch {
     // Ads are optional: never let them affect the app.
+  }
+}
+
+// Perfil > "Privacidad de anuncios": reopens AdMob's consent form. A changed
+// answer applies from the next launch (the SDK is started once per launch).
+export async function showAdPrivacyOptions(): Promise<void> {
+  if (!AdMob) return
+  try {
+    await AdMob.AdsConsent.showPrivacyOptionsForm()
+  } catch {
+    /* form unavailable (offline): nothing to do */
   }
 }
 
