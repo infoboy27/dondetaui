@@ -57,6 +57,28 @@ jobs:
       - name: API typecheck
         working-directory: apps/api
         run: pnpm install --frozen-lockfile && pnpm typecheck
+      # Nest dependency-injection errors only show up at boot (typecheck and
+      # unit tests pass), and on the server they cost a full build + health
+      # check + rollback per stack. The module graph resolves before any DB
+      # query, so an unreachable DATABASE_URL is enough to prove it boots.
+      - name: API boots
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:1/ci
+          JWT_SECRET: ci-only-jwt-secret
+          PORT: 3999
+        run: |
+          pnpm build
+          node dist/main.js > /tmp/api-boot.log 2>&1 &
+          pid=$!
+          for attempt in $(seq 1 30); do
+            if grep -q 'Nest application successfully started' /tmp/api-boot.log; then kill $pid; exit 0; fi
+            if ! kill -0 $pid 2>/dev/null; then break; fi
+            sleep 1
+          done
+          grep -v 'Mapped {' /tmp/api-boot.log | tail -40
+          kill $pid 2>/dev/null || true
+          exit 1
       - name: SEO site typecheck
         working-directory: apps/web-seo
         run: pnpm install --frozen-lockfile && pnpm typecheck
