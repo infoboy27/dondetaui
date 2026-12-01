@@ -69,6 +69,14 @@ Para la ficha de App Store hacen falta capturas de 6.7" y 6.5", el texto de la f
   `eas submit`, una service account de Google Play.
 - Compilar Android localmente en Windows falla por el límite de 260
   caracteres en rutas (react-native-worklets); usar EAS o una Mac/Linux.
+- Edge-to-edge (Android 15+, targetSdk 36): React Native 0.86 ya dibuja la
+  app de borde a borde. La app no usa `StatusBar` con `backgroundColor` ni
+  `translucent`, ni colores de barra en app.json: no los agregues. Una
+  pantalla sin header debe dejar espacio arriba con `useSafeAreaInsets()`
+  (ver `app/auth/verify-email.tsx`). El aviso de Play "APIs obsoletas de
+  borde a borde" lo siguen mostrando clases internas de React Native
+  (`WindowUtil`, `StatusBarModule`) y del SDK de anuncios; no se arregla
+  desde la app y no bloquea la publicación.
 
 ## Gaming (Eneba)
 
