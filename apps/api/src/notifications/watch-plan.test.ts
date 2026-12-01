@@ -166,7 +166,7 @@ describe('planWatchNotifications: weekly_digest (opt-in)', () => {
   it('sends the summary once per week to those who opted in', () => {
     const plan = planWatchNotifications(input({ ...base, recipients: [recipient('u1', { weekly_digest: true })] }))
     expect(plan.notifications.map(n => n.type)).toEqual(['weekly_digest'])
-    expect(plan.notifications[0]).toMatchObject({ keys: ['2026-W47'], channel: 'promotions' })
+    expect(plan.notifications[0]).toMatchObject({ keys: ['2026-W47'], channel: 'promos' })
     expect(plan.notifications[0]?.email.subject).toBe('Tu resumen de la semana: 1 bajó de precio')
     const again = planWatchNotifications(input({ ...base, recipients: [recipient('u1', { weekly_digest: true })], sent: new Set([sentKey('u1', 'weekly_digest', '2026-W47')]) }))
     expect(again.notifications).toEqual([])
@@ -196,7 +196,7 @@ describe('planWatchNotifications: deal_real (opt-in, seasonal)', () => {
     const plan = planWatchNotifications(input({ ...base, recipients: [recipient('u1', { deal_real: true })] }))
     expect(plan.notifications.map(n => n.type)).toEqual(['deal_real'])
     expect(plan.notifications[0]?.keys).toEqual(['day:2026-11-27', 'p1:black-friday-2026'])
-    expect(plan.notifications[0]?.channel).toBe('promotions')
+    expect(plan.notifications[0]?.channel).toBe('promos')
     const productDone = planWatchNotifications(input({ ...base, recipients: [recipient('u1', { deal_real: true })], sent: new Set([sentKey('u1', 'deal_real', 'p1:black-friday-2026')]) }))
     expect(productDone.notifications).toEqual([])
     const dayDone = planWatchNotifications(input({ ...base, recipients: [recipient('u1', { deal_real: true })], sent: new Set([sentKey('u1', 'deal_real', 'day:2026-11-27')]) }))

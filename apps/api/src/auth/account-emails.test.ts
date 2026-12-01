@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accountDeletedEmail, backInStockEmail, cardDiscountEmail, dealRealEmail, loginCodeEmail, lowestPrice90dEmail, mfaChangedEmail, passwordChangedEmail, priceDropEmail, resetPasswordEmail, savedSearchEmail, weeklyDigestEmail, welcomeEmail } from './account-emails'
+import { accountDeletedEmail, backInStockEmail, cardDiscountEmail, dealRealEmail, loginCodeEmail, lowestPrice90dEmail, managePrefsLink, mfaChangedEmail, passwordChangedEmail, priceDropEmail, resetPasswordEmail, savedSearchEmail, weeklyDigestEmail, welcomeEmail } from './account-emails'
 
 describe('account emails', () => {
   it('puts the code in the subject, the text and the html', () => {
@@ -92,5 +92,13 @@ describe('watch notification emails', () => {
   it('seasonal offers word one vs several', () => {
     expect(dealRealEmail({ seasonName: 'Black Friday', products: [row] }).subject).toBe('Black Friday: 1 oferta real en lo que guardaste')
     expect(dealRealEmail({ seasonName: 'Cyber Monday', products: [row, row] }).subject).toBe('Cyber Monday: 2 ofertas reales en lo que guardaste')
+  })
+
+  it('links watch emails to the notification settings on the same site', () => {
+    expect(managePrefsLink('https://dondeta.com.co/product/tv').url).toBe('https://dondeta.com.co/cuenta/notificaciones')
+    expect(managePrefsLink('not a url').url).toBe('https://dondeta.com.do/cuenta/notificaciones')
+    const email = backInStockEmail({ name: 'TV', price: 'RD$9,000', store: 'Jumbo', url: 'https://dondeta.com.do/product/tv' })
+    expect(email.text).toContain('https://dondeta.com.do/cuenta/notificaciones')
+    expect(email.html).toContain('/cuenta/notificaciones')
   })
 })

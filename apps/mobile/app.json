@@ -2,13 +2,13 @@
   "expo": {
     "name": "DóndeTa",
     "slug": "dondeta",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "dondeta",
     "icon": "./assets/icon.png",
     "android": {
-      "package": "com.dondeta.app",
+      "package": "com.jfmcss.dondeta",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -282,7 +282,22 @@
           ]
         }
       ],
-      "./plugins/withSceneLifecycle"
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "DóndeTa usa este permiso para mostrarte anuncios más relevantes. Los anuncios ayudan a mantener la app gratis."
+        }
+      ],
+      "./plugins/withSceneLifecycle",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ]
     ],
     "extra": {
       "router": {},

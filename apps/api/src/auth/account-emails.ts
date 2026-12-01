@@ -226,7 +226,8 @@ export function priceDropEmail(productName: string, price: string, details: Pric
       highlight: { badge: lowest ? 'Más bajo en 90 días' : 'Bajó de precio', title: productName, value: price, oldValue: details.previousPrice, savings: details.savings, imageUrl },
       preheader: `${productName} ahora cuesta ${price}. Míralo antes de que vuelva a subir.`,
       cta: { label: 'Ver la oferta', url },
-      footer: 'Recibes este correo porque guardaste este producto en DóndeTa y activaste las alertas de precio. Puedes quitarlo de tus favoritos cuando quieras.',
+      footer: 'Recibes este correo porque guardaste este producto en DóndeTa y activaste las alertas de precio. Puedes quitarlo de tus favoritos o apagar estos avisos cuando quieras.',
+      footerLink: managePrefsLink(url),
     }),
   }
 }
@@ -260,7 +261,19 @@ export function dealDigestEmail(opts: { name: string | null; deals: DealRow[]; p
 // the footer says so. Promotional ones (weekly summary, Black Friday real
 // offers) are opt-in only.
 
-const PREFS_HINT = 'Puedes apagar este aviso cuando quieras en la app: Perfil › Notificaciones.'
+const PREFS_HINT = 'Puedes apagar este aviso cuando quieras en la app (Perfil › Notificaciones) o en la web.'
+
+// "Manage notifications" link under the footer: /cuenta/notificaciones on the
+// same site as the links in the email (each country stack has its own domain).
+export function managePrefsLink(siteUrl: string | null | undefined): { label: string; url: string } {
+  let origin = SITE
+  try {
+    if (siteUrl) origin = new URL(siteUrl).origin
+  } catch {
+    // keep the default site
+  }
+  return { label: 'Elegir qué avisos recibo', url: `${origin}/cuenta/notificaciones` }
+}
 
 function httpsImage(url: string | null | undefined): string | undefined {
   return url && /^https:\/\//.test(url) ? url : undefined
@@ -288,6 +301,7 @@ export function backInStockEmail(product: WatchProduct & { store: string | null 
       preheader: `${product.name} volvió a estar disponible${where}.`,
       cta: { label: 'Ver la oferta', url: product.url },
       footer: `Recibes este correo porque guardaste este producto en DóndeTa. ${PREFS_HINT}`,
+      footerLink: managePrefsLink(product.url),
     }),
   }
 }
@@ -305,6 +319,7 @@ export function lowestPrice90dEmail(product: WatchProduct): EmailContent {
       preheader: `${product.name}: su precio más bajo en 3 meses.`,
       cta: { label: 'Ver la oferta', url: product.url },
       footer: `Recibes este correo porque guardaste este producto en DóndeTa. ${PREFS_HINT}`,
+      footerLink: managePrefsLink(product.url),
     }),
   }
 }
@@ -320,6 +335,7 @@ export function cardDiscountEmail(opts: { store: string; phrase: string; endsOn:
       deals: opts.products,
       after: ['Revisa las condiciones con el banco y la tienda (tope, compra mínima, días) antes de comprar.'],
       footer: `Recibes este correo porque guardaste productos de ${opts.store} en DóndeTa. ${PREFS_HINT}`,
+      footerLink: managePrefsLink(opts.products[0]?.url),
     }),
   }
 }
@@ -337,7 +353,8 @@ export function savedSearchEmail(opts: { query: string; maxPrice: string | null;
           : `Encontramos ${count} productos nuevos o más baratos para “${opts.query}”${limit}:`,
       ],
       deals: opts.products,
-      footer: `Recibes este correo porque guardaste esta búsqueda en DóndeTa. Puedes borrarla, o apagar estos avisos, en la app: Perfil › Notificaciones.`,
+      footer: `Recibes este correo porque guardaste esta búsqueda en DóndeTa. Puedes borrarla, o apagar estos avisos, en la app (Perfil › Notificaciones) o en la web.`,
+      footerLink: managePrefsLink(opts.products[0]?.url),
     }),
   }
 }
@@ -353,6 +370,7 @@ export function weeklyDigestEmail(opts: { name: string | null; summary: string; 
       preheader: `De tus guardados, ${opts.summary}.`,
       cta: { label: 'Ver mis guardados', url: opts.pageUrl },
       footer: `Recibes este correo porque activaste el resumen semanal en DóndeTa (uno por semana). ${PREFS_HINT}`,
+      footerLink: managePrefsLink(opts.pageUrl),
     }),
   }
 }
@@ -369,6 +387,7 @@ export function dealRealEmail(opts: { seasonName: string; products: DealRow[] })
       deals: opts.products,
       after: ['Confirma el precio final, el envío y la garantía con la tienda antes de comprar.'],
       footer: `Recibes este correo porque activaste las ofertas de temporada en DóndeTa. ${PREFS_HINT}`,
+      footerLink: managePrefsLink(opts.products[0]?.url),
     }),
   }
 }

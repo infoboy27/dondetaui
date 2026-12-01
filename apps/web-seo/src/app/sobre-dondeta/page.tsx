@@ -41,9 +41,10 @@ export default function AboutPage() {
           tienda original.{COUNTRY.isDominican && ' Además publicamos guías de compra por categoría con los criterios que más pesan: capacidad, consumo, instalación, garantía y entrega.'}
         </P>
         <P>
-          Hoy seguimos {COUNTRY.isDominican ? 'cinco' : 'varias'} cadenas {COUNTRY.adjective} y la mayoría de los productos tiene una sola tienda con precio
+          Hoy seguimos {COUNTRY.isDominican ? 'ocho' : 'varias'} tiendas {COUNTRY.adjective} y la mayoría de los productos tiene una sola tienda con precio
           publicado, así que el valor principal está en el seguimiento del precio en el tiempo. A medida que crezca la
-          cobertura, la comparación directa entre tiendas será más útil.
+          cobertura, la comparación directa entre tiendas será más útil. DóndeTa también está disponible como app
+          gratuita para iPhone y Android, con alertas cuando baja el precio de lo que sigues.
         </P>
       </section>
 

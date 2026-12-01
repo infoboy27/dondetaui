@@ -7,6 +7,7 @@ import type { User } from '../../types'
 import { setToken } from '../../auth/session'
 import { DailyBars, Empty, ShareBars, formatCount } from './charts'
 import InstagramMetrics from './InstagramMetrics'
+import StoreMetrics from './StoreMetrics'
 
 const PERIODS = [7, 30, 90] as const
 
@@ -56,6 +57,8 @@ export default function AdminDashboard({ user, onLogout }: { user: User; onLogou
             <Link to="/admin/instagram" style={{ color: colors.primary, fontWeight: 700 }}>📸 Instagram</Link>
             <Link to="/admin/tarjetas" style={{ color: colors.primary, fontWeight: 700 }}>💳 Tarjetas</Link>
             <Link to="/admin/resenas" style={{ color: colors.primary, fontWeight: 700 }}>🚩 Reseñas</Link>
+            <Link to="/admin/notificaciones" style={{ color: colors.primary, fontWeight: 700 }}>🔔 Notificaciones</Link>
+            <Link to="/admin/correos" style={{ color: colors.primary, fontWeight: 700 }}>✉️ Correos</Link>
             <a href="/" style={{ color: colors.navy400 }}>Ver sitio</a>
             <span>{user.email}</span>
             <button
@@ -112,6 +115,8 @@ export default function AdminDashboard({ user, onLogout }: { user: User; onLogou
                 <Empty text="GA4 no está conectado todavía. Agrega GA_PROPERTY_ID y GA_SERVICE_ACCOUNT_JSON al .env del servidor (ver .env.example)." />
               )}
             </Card>
+
+            <StoreMetrics days={days} />
 
             <InstagramMetrics compact />
 

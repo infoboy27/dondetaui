@@ -7,10 +7,11 @@ import type { NotificationType } from './notification-prefs'
 
 export type PushContent = Pick<ExpoPushMessage, 'title' | 'body' | 'data'>
 
-// Android channels: alerts the user follows vs opt-in promotions (the app
-// creates both; see apps/mobile usePushNotifications).
+// Android channels: alerts the user follows vs opt-in promotions. Promotions
+// share the "Ofertas y recordatorios" channel of the promo pushes
+// (push-messages PROMOS_CHANNEL, created by apps/mobile usePromoPush).
 export const ALERTS_CHANNEL = 'price-alerts'
-export const PROMOTIONS_CHANNEL = 'promotions'
+export const PROMOTIONS_CHANNEL = 'promos'
 
 const MAX_NAME_LENGTH = 80
 
