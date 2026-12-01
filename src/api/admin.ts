@@ -6,6 +6,20 @@ export interface PushBroadcastResult { devices: number; accepted: number; disabl
 export interface AnnouncementRun { total: number; sent: number; failed: number; startedAt: string; finishedAt: string | null }
 export interface AnnouncementStatus { accounts: number; withApp: number; sent: number; pending: number; run: AnnouncementRun | null }
 
+export type StoreLeadStatus = 'new' | 'contacted' | 'report_sent' | 'customer' | 'discarded'
+export interface StoreLead {
+  id: string
+  storeName: string
+  contactName: string
+  email: string
+  whatsapp: string | null
+  website: string | null
+  message: string | null
+  status: StoreLeadStatus
+  createdAt: string
+  updatedAt: string
+}
+
 export interface ClickSeries {
   total: number
   byDay: Array<{ date: string; clicks: number }>
@@ -351,6 +365,12 @@ export const adminApi = {
   },
   appLaunchSend(): Promise<AnnouncementRun> {
     return apiFetch('/admin/announcements/app-launch/send', { method: 'POST' })
+  },
+  storeLeads(): Promise<{ leads: StoreLead[] }> {
+    return apiFetch('/admin/store-leads')
+  },
+  setStoreLeadStatus(id: string, status: StoreLeadStatus): Promise<StoreLead> {
+    return apiFetch(`/admin/store-leads/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) })
   },
   report(slug: string, days: number): Promise<RetailerReport> {
     return apiFetch(`/admin/retailers/${encodeURIComponent(slug)}/report?days=${days}`)

@@ -15,6 +15,7 @@ import { OutboundController } from './outbound/outbound.controller'
 import { ProductsModule } from './products/products.module'
 import { ReviewsModule } from './reviews/reviews.module'
 import { SearchHistoryModule } from './search-history/search-history.module'
+import { StoreLeadsModule } from './store-leads/store-leads.module'
 import { StoresModule } from './stores/stores.module'
 
 @Module({
@@ -36,6 +37,7 @@ import { StoresModule } from './stores/stores.module'
     SearchHistoryModule,
     ReviewsModule,
     NotificationsModule,
+    StoreLeadsModule,
   ],
   controllers: [HealthController, OutboundController],
   providers: [{ provide: APP_GUARD, useClass: AlertingThrottlerGuard }],

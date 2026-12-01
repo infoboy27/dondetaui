@@ -59,6 +59,7 @@ export default function AdminDashboard({ user, onLogout }: { user: User; onLogou
             <Link to="/admin/resenas" style={{ color: colors.primary, fontWeight: 700 }}>🚩 Reseñas</Link>
             <Link to="/admin/notificaciones" style={{ color: colors.primary, fontWeight: 700 }}>🔔 Notificaciones</Link>
             <Link to="/admin/correos" style={{ color: colors.primary, fontWeight: 700 }}>✉️ Correos</Link>
+            <Link to="/admin/solicitudes" style={{ color: colors.primary, fontWeight: 700 }}>🏬 Tiendas</Link>
             <a href="/" style={{ color: colors.navy400 }}>Ver sitio</a>
             <span>{user.email}</span>
             <button
