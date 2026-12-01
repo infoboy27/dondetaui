@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { useAppState } from '../../src/state/AppStateContext'
 import { authApi } from '../../src/api/auth'
@@ -24,6 +25,10 @@ export default function VerifyEmailScreen() {
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
   const resend = useCountdown(60, Boolean(onboarding))
+  // Android draws edge-to-edge (Android 15+): a screen without a header must
+  // keep its content below the status bar itself. iOS shows it in a sheet.
+  const insets = useSafeAreaInsets()
+  const topInset = Platform.OS === 'android' ? insets.top : 0
 
   const send = async () => {
     setError(null)
@@ -62,7 +67,7 @@ export default function VerifyEmailScreen() {
     return (
       <>
         <Stack.Screen options={{ title: 'Correo confirmado', headerShown: false }} />
-        <View style={[styles.screen, styles.doneWrap]}>
+        <View style={[styles.screen, styles.doneWrap, { paddingTop: topInset + spacing.xxxl }]}>
           <Icon name="checkmarkCircle" size={56} color={colors.primary} />
           <Text style={[type.title2, styles.title]}>¡Listo!</Text>
           <Text style={[type.subheadline, styles.text]}>Tu correo quedó confirmado. Ya puedes recibir alertas de precio y activar la verificación en dos pasos.</Text>
@@ -76,7 +81,7 @@ export default function VerifyEmailScreen() {
     <>
       {/* Right after sign-up the screen has its own big welcome title. */}
       <Stack.Screen options={{ title: 'Confirma tu correo', headerShown: !onboarding }} />
-      <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.screen} contentContainerStyle={[styles.content, onboarding ? { paddingTop: topInset + spacing.lg } : null]} keyboardShouldPersistTaps="handled">
         <View style={styles.intro}>
           <Icon name="envelope" size={40} color={colors.primary} weight="regular" />
           {!!onboarding && <Text style={[type.title3, styles.title]}>¡Bienvenido a DóndeTa!</Text>}
